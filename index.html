@@ -20,6 +20,8 @@ small { color: #000; position: absolute; left: 14px; right: 14px; bottom: 18px; 
 <small id="words" aria-live="polite">tap the sky</small>
 </div>
 
+<audio id="music" src="music.mp3" preload="auto" loop></audio>
+
 <div id="more" hidden>
 <p>i made you a collage</p>
 <img src="photos/collage.jpg" width="933" height="1400" alt="collage of nine photos">
@@ -192,6 +194,8 @@ function draw(ms) {
 }
 
 function tap(x, y) {
+  // phones only allow sound after a tap. the file is already cut to start at 1:00
+  if (!sent) document.getElementById("music").play().catch(() => {});
   if (sent < name.length) {
     const at = spot(sent);
     flying.push({ x, y, tx: at.x + name[sent][0][0][0] * at.size, ty: at.y + name[sent][0][0][1] * at.size, k: 0, i: sent++ });
