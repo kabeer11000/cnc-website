@@ -9,8 +9,8 @@
 body { margin: 0; background: #8CC665; overflow: hidden; }
 #scene { position: relative; background: #000; height: 100vh; height: 100svh; }
 canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
-small { color: #1d3310; position: absolute; left: 20px; right: 20px; bottom: 3vh; text-align: center; font-size: 14px; line-height: 1.4; white-space: pre-line; text-wrap: balance; pointer-events: none; font-family: Arial, sans-serif; }
-#more { padding: 10px 16px 60px; max-width: 560px; margin: auto; color: #1d3310; font-family: Arial, sans-serif; text-align: center; }
+small { color: #000; position: absolute; left: 14px; right: 14px; bottom: 18px; text-align: center; font-size: 18px; line-height: 1.4; white-space: pre-line; text-wrap: balance; pointer-events: none; font-family: Arial, sans-serif; }
+#more { padding: 10px 16px 60px; max-width: 560px; margin: auto; color: #000; font-size: 20px; font-family: Arial, sans-serif; text-align: center; }
 #more img { width: 100%; height: auto; display: block; }
 </style>
 </head>
@@ -39,14 +39,19 @@ const k = [[[.12,-.75],[.08,.2],[.12,1]], [[.8,.02],[.1,.5],[.45,.62],[.88,1.02]
 const name = [s, i_, k, e];
 const wonk = [.05, -.08, .1, -.05]; // letters dont sit straight
 
-const note = "happy birthday miss girl, i hope you know youre the best thing that happend to me, youre the best friend i could ever ask for, have an amazing day and i hope you keep glowing and getting better babygirl, take care\n(scroll down)";
+const note = "happy birthday miss girl,\ni hope you know youre the best thing that happend to me,\nyoure the best friend i could ever ask for,\nhave an amazing day and i hope you keep glowing and getting better babygirl,\ntake care\n\n(scroll down)";
 
-let W, H, stars, flying = [], letters = [], sent = 0, shower = 4;
+let W, H, hill, stars, flying = [], letters = [], sent = 0, shower = 4;
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2);
   if (W === sky.clientWidth && H === sky.clientHeight) return;
   W = sky.clientWidth; H = sky.clientHeight;
+  // leave enough ground for the whole note
+  const now = words.textContent;
+  words.textContent = note;
+  hill = Math.min(H * .8, H - words.offsetHeight - 40);
+  words.textContent = now;
   sky.width = W * d; sky.height = H * d;
   ctx.setTransform(d, 0, 0, d, 0, 0);
   stars = Array.from({ length: Math.min(700, W * H / 1500) }, () =>
@@ -55,8 +60,8 @@ function resize() {
 
 function spot(i) {
   const wide = (name.length - 1) * 1.3 + 1;
-  const size = Math.min(W * .85 / wide, H * .13);
-  return { size, x: W / 2 + (i * 1.3 - wide / 2) * size, y: H * .27 + wonk[i] * size };
+  const size = Math.min(W * .85 / wide, hill * .16);
+  return { size, x: W / 2 + (i * 1.3 - wide / 2) * size, y: Math.min(H * .27, hill * .36) + wonk[i] * size };
 }
 
 function line(...pts) {
@@ -175,7 +180,6 @@ function draw(ms) {
     }
   }
 
-  const hill = Math.min(H * .8, H - 160);
   ctx.fillStyle = "#8CC665";
   ctx.beginPath();
   ctx.moveTo(0, H);
