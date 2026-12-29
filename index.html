@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>teesha</title>
+<style>
+body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; }
+small { color: #1d3310; position: fixed; left: 20px; right: 20px; bottom: 3vh; text-align: center; font-size: 14px; line-height: 1.4; white-space: pre-line; text-wrap: balance; pointer-events: none; font-family: Arial, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="sky" tabindex="0" role="button" aria-label="two stick figures sitting on a hill under the stars. tap the sky"></canvas>
+<small id="words" aria-live="polite">tap the sky</small>
+
+<script>
+const sky = document.getElementById("sky");
+const words = document.getElementById("words");
+const ctx = sky.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// t e e s h a, joined up like constellations. each letter is a list of lines
+const t_ = [[[.42,-.6],[.38,.1],[.45,.85],[.85,.95]], [[.02,-.02],[.4,-.08],[.85,0]]];
+const e = [[[0,.5],[.9,.42],[.75,.08],[.4,0],[.05,.35],[.12,.8],[.5,1],[.95,.84]]];
+const s = [[[.85,.12],[.4,0],[.1,.25],[.5,.48],[.88,.74],[.5,1],[.03,.9]]];
+const h = [[[.12,-.75],[.08,.2],[.1,1]], [[.09,.45],[.5,.18],[.82,.45],[.86,1.03]]];
+const a = [[[.8,.12],[.35,0],[0,.5],[.28,1],[.72,.72],[.8,.12],[.97,1]]];
+const name = [t_, e, e, s, h, a];
+const wonk = [-.06, .05, -.12, .1, -.04, .08]; // letters dont sit straight
+
+const note = "happy birthday miss girl, i hope you know youre the best thing that happend to me, youre the best friend i could ever ask for, have an amazing day and i hope you keep glowing and getting better babygirl, take care";
+
+let W, H, stars, flying = [], letters = [], sent = 0, shower = 4;
+
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  sky.width = W * d; sky.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  stars = Array.from({ length: Math.min(700, W * H / 1500) }, () =>
+    ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.1 + .3, p: Math.random() * 6, v: Math.random() * 2 + .5 }));
+}
+
+function spot(i) {
+  const wide = (name.length - 1) * 1.3 + 1;
+  const size = Math.min(W * .85 / wide, H * .13);
+  return { size, x: W / 2 + (i * 1.3 - wide / 2) * size, y: H * .27 + wonk[i] * size };
+}
+
+function line(...pts) {
+  ctx.beginPath();
+  pts.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.stroke();
+}
+function dot(x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.fill();
+}
+
+function drawLetter(i, age) {
+  const at = spot(i);
+  let left = still ? 99 : age * 5; // how many stars have come out so far
+  for (const stroke of name[i]) {
+    const pts = stroke.map(([x, y]) => [at.x + x * at.size, at.y + y * at.size]).slice(0, Math.max(0, Math.ceil(left)));
+    left -= stroke.length;
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 1;
+    line(...pts);
+    ctx.fillStyle = "#fff";
+    pts.forEach((p, n) => dot(p[0], p[1], 1.6 + (n * 7 + i) % 3 * .5));
+  }
+}
+
+// one long scribble that loops up one side of her head, over the top and down the other
+function curls(x, y, r) {
+  const pts = [];
+  for (let u = 0; u <= 1; u += .004) {
+    const side = u < .5 ? -1 : 1, down = Math.max(0, Math.abs(u - .5) - .3) / .2; // 0 on the head, 1 at the ends
+    const turn = Math.min(1, Math.abs(u - .5) / .3) * 1.75;
+    const loop = u * Math.PI * 2 * 15, size = 3.6 + Math.sin(u * 40) * .8;
+    pts.push([x + side * Math.sin(turn) * (r + 1.5) + Math.cos(loop) * size,
+              y - Math.cos(turn) * (r + 1.5) + down * 15 + Math.sin(loop) * size]);
+  }
+  ctx.lineWidth = 1.5;
+  line(...pts);
+  ctx.lineWidth = 2;
+}
+
+function body(x, y, color, tall, tip) {
+  const top = y - 42 * tall;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  line([x, y], [x + tip, top]);
+  ctx.beginPath();
+  ctx.arc(x + tip * 1.4, top - 12.5, 12.5, 0, 7);
+  ctx.stroke();
+  return { neck: [x + tip * .8, top + 11], head: [x + tip * 1.4, top - 12.5] };
+}
+
+// me on the left rubbing her feet, her on the right just sitting
+function us(x, y, t) {
+  const me = x - 36, her = x + 36;
+  const feet = [me + 25, me + 33];
+  const rub = still ? 0 : Math.sin(t * 4) * 2.5;
+
+  const b = body(me, y, "#0000FF", 1.2, 8);
+  line([me, y], [me - 19, y - 5], [me - 10, y + 5]);
+  line([me, y], [me + 17, y - 5], [me + 9, y + 5]);
+
+  const r = body(her, y, "#FF0000", 1, 3);
+  curls(r.head[0], r.head[1], 12.5);
+  line(r.neck, [her + 19, y + 1]);
+  line(r.neck, [her - 13, y - 9]);
+  ctx.fillStyle = "#FF0000";
+  feet.forEach((fx, n) => {
+    line([her, y], [her - 19 + n * 3, y - 9 + n * 3], [fx, y + 1], [fx - 2, y - 8]);
+    for (let toe = 0; toe < 3; toe++) dot(fx - 4.5 + toe * 2.4, y - 9.5 + toe * .4, 1); // toes
+  });
+
+  ctx.strokeStyle = "#0000FF";
+  line(b.neck, [feet[0] - 2, y - 6 + rub]);
+  line(b.neck, [feet[1] - 2, y - 7 - rub]);
+}
+
+let before = 0;
+function draw(ms) {
+  const t = ms / 1000, dt = Math.min(.05, t - before);
+  before = t;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  for (const q of stars) {
+    ctx.globalAlpha = still ? .6 : .55 + .45 * Math.sin(t * q.v + q.p);
+    dot(q.x, q.y, q.r);
+  }
+  ctx.globalAlpha = 1;
+
+  letters.forEach(l => { l.age += dt; drawLetter(l.i, l.age); });
+
+  for (const f of flying) {
+    f.k = still ? 1 : Math.min(1, f.k + dt * 1.6);
+    const b = Math.max(0, f.k - .22);
+    const px = k => f.x + (f.tx - f.x) * k, py = k => f.y + (f.ty - f.y) * k - Math.sin(k * 3.14) * 40;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    line([px(b), py(b)], [px(f.k), py(f.k)]);
+    if (f.k === 1 && f.i !== undefined) letters.push({ i: f.i, age: 0 });
+  }
+  flying = flying.filter(f => f.k < 1);
+
+  const done = letters.length === name.length && (still || letters.every(l => l.age > 2));
+  if (done) {
+    // loads of shooting stars for a few seconds, then one now and then
+    shower -= dt;
+    if (!still && Math.random() < dt * (shower > 0 ? 9 : .25)) {
+      const x = Math.random() * W * 1.3, y = Math.random() * H * .35 - 20;
+      flying.push({ x, y, tx: x - W * .35 - 80, ty: y + H * .3, k: 0 });
+    }
+    if (words.textContent !== note) words.textContent = note;
+  }
+
+  const hill = Math.min(H * .8, H - 135), R = Math.max(W, H) * 1.1;
+  ctx.fillStyle = "#8CC665";
+  dot(W / 2, hill + R, R);
+  us(W / 2, hill + 3, t);
+  requestAnimationFrame(draw);
+}
+
+function tap(x, y) {
+  if (sent < name.length) {
+    const at = spot(sent);
+    flying.push({ x, y, tx: at.x + name[sent][0][0][0] * at.size, ty: at.y + name[sent][0][0][1] * at.size, k: 0, i: sent++ });
+    if (sent === 1) words.textContent = "again";
+    if (sent === name.length) words.textContent = "";
+  } else {
+    // name is finished, now they are just shooting stars
+    const way = Math.random() < .5 ? -1 : 1;
+    flying.push({ x, y, tx: x + way * W * .6, ty: y + H * .15, k: 0 });
+  }
+}
+
+sky.addEventListener("click", ev => tap(ev.clientX, ev.clientY));
+sky.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  ev.preventDefault();
+  if (!ev.repeat) tap(Math.random() * W, H * .1);
+});
+addEventListener("resize", resize);
+resize();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
